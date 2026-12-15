@@ -464,7 +464,8 @@ window.renderTimeSelector = function() {
     });
 
     document.getElementById('selected-time-display').innerText = '';
-    selectedTime = window.formatTime(currentTimeHour, currentTimeMinute);
+    // 不預設時間：必須由顧客點選快速時段才算選好（原本預設 10:00 會被直接送出）
+    selectedTime = null;
     window.validate();
 };
 
@@ -647,6 +648,8 @@ window.checkAndSubmit = async function() {
     }
     if (!selectedDate) { alert("❌ 請選擇預約日期"); return; }
     if (!selectedTime) { alert("❌ 請選擇預約時段"); return; }
+    const allowedSlots = getAvailableSlots(currentYear, currentMonth, parseInt(selectedDate.split('/')[1]));
+    if (!allowedSlots.includes(selectedTime)) { alert("❌ 請從快速選擇中點選預約時段"); return; }
     if (!check) { alert("❌ 請先勾選同意規範"); return; }
     try {
         await window.finalSubmit();
